@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TextTools - 文本处理工具</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;}
+.app{max-width:1000px;margin:0 auto;padding:20px;}
+.header{text-align:center;margin-bottom:24px;}
+.header h1{font-size:1.5em;} .header h1 span{color:#8b5cf6;}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.tool-btn{padding:12px;background:#1e293b;border:1px solid #334155;border-radius:8px;cursor:pointer;text-align:center;transition:all 0.2s;}
+.tool-btn:hover{border-color:#8b5cf6;}
+.tool-btn.active{border-color:#8b5cf6;background:#1e1e2e;}
+.tool-btn .icon{font-size:1.5em;margin-bottom:4px;}
+.tool-btn .name{font-size:12px;}
+.editor-area{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.editor{display:flex;flex-direction:column;background:#1e293b;border-radius:12px;overflow:hidden;}
+.editor-header{padding:12px 16px;background:#0f172a;border-bottom:1px solid #334155;font-size:13px;font-weight:600;}
+.editor textarea{flex:1;min-height:400px;background:none;border:none;color:#e2e8f0;padding:16px;font-family:'Courier New',monospace;font-size:13px;resize:vertical;}
+.editor textarea:focus{outline:none;}
+.stats{padding:12px 16px;background:#0f172a;border-top:1px solid #334155;font-size:12px;color:#64748b;display:flex;gap:16px;}
+.btn{padding:10px 20px;background:#8b5cf6;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;}
+.btn:hover{background:#7c3aed;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header"><h1>Text<span>Tools</span></h1></div>
+  
+  <div class="tools">
+    <div class="tool-btn active" onclick="setTool('sort')"><div class="icon">📊</div><div class="name">排序</div></div>
+    <div class="tool-btn" onclick="setTool('unique')"><div class="icon">🎯</div><div class="name">去重</div></div>
+    <div class="tool-btn" onclick="setTool('reverse')"><div class="icon">↔️</div><div class="name">反转</div></div>
+    <div class="tool-btn" onclick="setTool('shuffle')"><div class="icon">🔀</div><div class="name">打乱</div></div>
+    <div class="tool-btn" onclick="setTool('upper')"><div class="icon">⬆️</div><div class="name">大写</div></div>
+    <div class="tool-btn" onclick="setTool('lower')"><div class="icon">⬇️</div><div class="name">小写</div></div>
+    <div class="tool-btn" onclick="setTool('trim')"><div class="icon">✂️</div><div class="name">去空格</div></div>
+    <div class="tool-btn" onclick="setTool('number')"><div class="icon">🔢</div><div class="name">加序号</div></div>
+  </div>
+  
+  <div class="editor-area">
+    <div class="editor">
+      <div class="editor-header">输入</div>
+      <textarea id="input" oninput="process()">apple
+banana
+cherry
+date
+elderberry
+fig
+grape</textarea>
+      <div class="stats">
+        <span>行数: <span id="in-lines">0</span></span>
+        <span>字符: <span id="in-chars">0</span></span>
+      </div>
+    </div>
+    
+    <div class="editor">
+      <div class="editor-header">输出</div>
+      <textarea id="output" readonly></textarea>
+      <div class="stats">
+        <span>行数: <span id="out-lines">0</span></span>
+        <span>字符: <span id="out-chars">0</span></span>
+        <button class="btn" onclick="copyOutput()" style="margin-left:auto">复制</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentTool = 'sort';
+const inputEl = document.getElementById('input');
+const outputEl = document.getElementById('output');
+
+function setTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  process();
+}
+
+function process() {
+  const text = inputEl.value;
+  let lines = text.split('\n');
+  
+  const inLines = lines.length;
+  const inChars = text.length;
+  document.getElementById('in-lines').textContent = inLines;
+  document.getElementById('in-chars').textContent = inChars;
+  
+  switch (currentTool) {
+    case 'sort':
+      lines = lines.sort();
+      break;
+    case 'unique':
+      lines = [...new Set(lines)];
+      break;
+    case 'reverse':
+      lines = lines.reverse();
+      break;
+    case 'shuffle':
+      for (let i = lines.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lines[i], lines[j]] = [lines[j], lines[i]];
+      }
+      break;
+    case 'upper':
+      lines = lines.map(l => l.toUpperCase());
+      break;
+    case 'lower':
+      lines = lines.map(l => l.toLowerCase());
+      break;
+    case 'trim':
+      lines = lines.map(l => l.trim()).filter(l => l);
+      break;
+    case 'number':
+      lines = lines.map((l, i) => `${i + 1}. ${l}`);
+      break;
+  }
+  
+  const result = lines.join('\n');
+  outputEl.value = result;
+  
+  document.getElementById('out-lines').textContent = lines.length;
+  document.getElementById('out-chars').textContent = result.length;
+}
+
+function copyOutput() {
+  navigator.clipboard.writeText(outputEl.value);
+}
+
+process();
+</script>
+</body>
+</html>
